@@ -4,6 +4,7 @@ package com.orderflow.service;
 import com.orderflow.dto.ProductRequest;
 import com.orderflow.dto.ProductResponse;
 import com.orderflow.entity.Product;
+import com.orderflow.exception.ResourceNotFoundException;
 import com.orderflow.repository.ProductRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -49,8 +50,7 @@ public class ProductService {
 
     private Product findOrThrow(Long id) {
         return productRepository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND, "Product not found with id " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Product not found with id " + id));
     }
 
     private ProductResponse toResponse(Product product) {
