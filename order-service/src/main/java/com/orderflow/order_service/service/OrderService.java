@@ -12,6 +12,7 @@ import com.orderflow.order_service.exception.ResourceNotFoundException;
 import com.orderflow.order_service.messaging.OrderEventProducer;
 import com.orderflow.order_service.repository.OrderRepository;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -19,6 +20,7 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class OrderService {
@@ -92,5 +94,31 @@ public class OrderService {
                 order.getFailureReason(),
                 order.getCreatedAt(),
                 items);
+    }
+
+
+    @Transactional
+    public void markStockReserved(Long orderId) {
+        updateIfPending(orderId, OrderStatus.STOCK_RESERVED, null);
+    }
+
+    @Transactional
+    public void markStockFailed(Long orderId, String reason) {
+        updateIfPending(orderId, OrderStatus.FAILED, reason);
+    }
+
+    private void updateIfPending(Long orderId, OrderStatus newStatus, String reason) {
+        Order order = orderRepository.findById(orderId).orElse(null);
+        if (order == null) {
+            log.warn("Order {} not found, ignoring event", orderId);
+            return;
+        }
+        if (order.getStatus() != OrderStatus.PENDING) {
+            log.info("Order {} is already {}, ignoring duplicate event", orderId, order.getStatus());
+            return;
+        }
+        order.setStatus(newStatus);
+        order.setFailureReason(reason);
+        order.setUpdatedAt(LocalDateTime.now());
     }
 }
