@@ -6,7 +6,10 @@ import com.orderflow.order_service.dto.*;
 import com.orderflow.order_service.entity.Order;
 import com.orderflow.order_service.entity.OrderItem;
 import com.orderflow.order_service.entity.OrderStatus;
+import com.orderflow.order_service.event.OrderCreatedEvent;
+import com.orderflow.order_service.event.OrderItemEvent;
 import com.orderflow.order_service.exception.ResourceNotFoundException;
+import com.orderflow.order_service.messaging.OrderEventProducer;
 import com.orderflow.order_service.repository.OrderRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -22,9 +25,8 @@ public class OrderService {
 
     private final OrderRepository orderRepository;
     private final InventoryClient inventoryClient;
+    private final OrderEventProducer orderEventProducer;   // change 1: new field
 
-    // No @Transactional here on purpose: we don't want a database transaction
-    // open while waiting for HTTP calls. save() has its own transaction.
     public OrderResponse placeOrder(Long userId, OrderRequest request) {
         LocalDateTime now = LocalDateTime.now();
 
@@ -50,7 +52,9 @@ public class OrderService {
         }
         order.setTotalAmount(total);
 
-        return toResponse(orderRepository.save(order));
+        Order saved = orderRepository.save(order);                              // change 2
+        orderEventProducer.publishOrderCreated(toOrderCreatedEvent(saved));     // change 2
+        return toResponse(saved);                                               // change 2
     }
 
     @Transactional(readOnly = true)
@@ -65,6 +69,14 @@ public class OrderService {
         return orderRepository.findByUserIdOrderByCreatedAtDesc(userId).stream()
                 .map(this::toResponse)
                 .toList();
+    }
+
+    // change 3: new method that builds the note
+    private OrderCreatedEvent toOrderCreatedEvent(Order order) {
+        List<OrderItemEvent> items = order.getItems().stream()
+                .map(i -> new OrderItemEvent(i.getProductId(), i.getQuantity()))
+                .toList();
+        return new OrderCreatedEvent(order.getId(), order.getUserId(), items);
     }
 
     private OrderResponse toResponse(Order order) {
