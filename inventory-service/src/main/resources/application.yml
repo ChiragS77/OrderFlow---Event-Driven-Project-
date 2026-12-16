@@ -8,6 +8,14 @@ spring:
     url: jdbc:mysql://localhost:3308/inventory_db
     username: root
     password: ${INVENTORY_DB_PASSWORD:inventorypass123}
+
+  kafka:
+    bootstrap-servers: localhost:9092
+    consumer:
+      group-id: order-service
+      auto-offset-reset: earliest
+
+
   jpa:
     hibernate:
       ddl-auto: update
