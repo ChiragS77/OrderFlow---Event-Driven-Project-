@@ -39,6 +39,18 @@ services:
     volumes:
       - inventory-db-data:/var/lib/mysql
 
+  payment-db:
+    image: mysql:8.0
+    container_name: payment-db
+    ports:
+      - "3309:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: ${PAYMENT_DB_PASSWORD}
+      MYSQL_DATABASE: payment_db
+    volumes:
+      - payment-db-data:/var/lib/mysql
+
 volumes:
   order-db-data:
   inventory-db-data:
+  payment-db-data:
