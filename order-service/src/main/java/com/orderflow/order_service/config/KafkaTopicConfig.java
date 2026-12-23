@@ -12,4 +12,11 @@ public class KafkaTopicConfig {
     public NewTopic orderCreatedTopic() {
         return TopicBuilder.name("order-created").partitions(1).replicas(1).build();
     }
+
+    @Bean
+    public NewTopic paymentRequestedTopic() {
+        return TopicBuilder.name("payment-requested").partitions(1).replicas(1).build();
+    }
+
+
 }

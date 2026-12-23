@@ -8,6 +8,7 @@ import com.orderflow.order_service.entity.OrderItem;
 import com.orderflow.order_service.entity.OrderStatus;
 import com.orderflow.order_service.event.OrderCreatedEvent;
 import com.orderflow.order_service.event.OrderItemEvent;
+import com.orderflow.order_service.event.PaymentRequestedEvent;
 import com.orderflow.order_service.exception.ResourceNotFoundException;
 import com.orderflow.order_service.messaging.OrderEventProducer;
 import com.orderflow.order_service.repository.OrderRepository;
@@ -98,8 +99,12 @@ public class OrderService {
 
 
     @Transactional
-    public void markStockReserved(Long orderId) {
-        updateIfPending(orderId, OrderStatus.STOCK_RESERVED, null);
+    public PaymentRequestedEvent markStockReserved(Long orderId) {
+        Order order = updateIfPending(orderId, OrderStatus.STOCK_RESERVED, null);
+        if (order == null) {
+            return null;
+        }
+        return new PaymentRequestedEvent(order.getId(), order.getUserId(), order.getTotalAmount());
     }
 
     @Transactional
@@ -107,18 +112,19 @@ public class OrderService {
         updateIfPending(orderId, OrderStatus.FAILED, reason);
     }
 
-    private void updateIfPending(Long orderId, OrderStatus newStatus, String reason) {
+    private Order updateIfPending(Long orderId, OrderStatus newStatus, String reason) {
         Order order = orderRepository.findById(orderId).orElse(null);
         if (order == null) {
             log.warn("Order {} not found, ignoring event", orderId);
-            return;
+            return null;
         }
         if (order.getStatus() != OrderStatus.PENDING) {
             log.info("Order {} is already {}, ignoring duplicate event", orderId, order.getStatus());
-            return;
+            return null;
         }
         order.setStatus(newStatus);
         order.setFailureReason(reason);
         order.setUpdatedAt(LocalDateTime.now());
+        return order;
     }
 }

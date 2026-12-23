@@ -1,5 +1,7 @@
 package com.orderflow.order_service.event;
 
+
+import com.orderflow.order_service.messaging.OrderEventProducer;
 import com.orderflow.order_service.service.OrderService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -14,12 +16,17 @@ public class InventoryEventConsumer {
 
     private final ObjectMapper objectMapper;
     private final OrderService orderService;
+    private final OrderEventProducer orderEventProducer;
 
     @KafkaListener(topics = "stock-reserved", groupId = "order-service")
     public void onStockReserved(String message) throws Exception {
         StockReservedEvent event = objectMapper.readValue(message, StockReservedEvent.class);
         log.info("Received StockReserved for order {}", event.getOrderId());
-        orderService.markStockReserved(event.getOrderId());
+
+        PaymentRequestedEvent paymentRequested = orderService.markStockReserved(event.getOrderId());
+        if (paymentRequested != null) {
+            orderEventProducer.publishPaymentRequested(paymentRequested);
+        }
     }
 
     @KafkaListener(topics = "stock-failed", groupId = "order-service")
