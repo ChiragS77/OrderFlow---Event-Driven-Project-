@@ -100,7 +100,7 @@ public class OrderService {
 
     @Transactional
     public PaymentRequestedEvent markStockReserved(Long orderId) {
-        Order order = updateIfPending(orderId, OrderStatus.STOCK_RESERVED, null);
+        Order order = updateIfStatus(orderId, OrderStatus.PENDING, OrderStatus.STOCK_RESERVED, null);
         if (order == null) {
             return null;
         }
@@ -109,17 +109,29 @@ public class OrderService {
 
     @Transactional
     public void markStockFailed(Long orderId, String reason) {
-        updateIfPending(orderId, OrderStatus.FAILED, reason);
+        updateIfStatus(orderId, OrderStatus.PENDING, OrderStatus.FAILED, reason);
     }
 
-    private Order updateIfPending(Long orderId, OrderStatus newStatus, String reason) {
+    @Transactional
+    public void markPaymentSuccess(Long orderId) {
+        updateIfStatus(orderId, OrderStatus.STOCK_RESERVED, OrderStatus.CONFIRMED, null);
+    }
+
+    @Transactional
+    public void markPaymentFailed(Long orderId, String reason) {
+        updateIfStatus(orderId, OrderStatus.STOCK_RESERVED, OrderStatus.CANCELLED,
+                "Payment failed: " + reason);
+    }
+
+    private Order updateIfStatus(Long orderId, OrderStatus expected, OrderStatus newStatus,
+                                 String reason) {
         Order order = orderRepository.findById(orderId).orElse(null);
         if (order == null) {
             log.warn("Order {} not found, ignoring event", orderId);
             return null;
         }
-        if (order.getStatus() != OrderStatus.PENDING) {
-            log.info("Order {} is already {}, ignoring duplicate event", orderId, order.getStatus());
+        if (order.getStatus() != expected) {
+            log.info("Order {} is {} (expected {}), ignoring event", orderId, order.getStatus(), expected);
             return null;
         }
         order.setStatus(newStatus);
