@@ -21,7 +21,14 @@ public class PaymentEventConsumer {
     @KafkaListener(topics = "payment-success", groupId = "inventory-service")
     public void onPaymentSuccess(String message) throws Exception {
         PaymentSuccessEvent event = objectMapper.readValue(message, PaymentSuccessEvent.class);
-        log.info("Received PaymentSuccess for order {}, confirming stock", event.getOrderId());
+        log.info("Received PaymentSuccess for order {}, confirmi\n" +
+                "org.springframework.kafka.listener.ListenerExecutionFailedException: Listener method 'public void com.orderflow.payment_service.messaging.OrderEventConsumer.onPaymentRequested(java.lang.String) throws java.lang.Exception' threw exception\n" +
+                "\tat org.springframework.kafka.listener.KafkaMessageListenerContainer$ListenerConsumer.decorateException(KafkaMessageListenerContainer.java:3468) ~[spring-kafka-4.2.1.jar:4.2.1]\n" +
+                "\tat org.springframework.kafka.listener.KafkaMessageListenerContainer$ListenerConsumer.doInvokeOnMessage(KafkaMessageListenerContainer.java:3338) ~[spring-kafka-4.2.1.jar:4.2.1]\n" +
+                "\tat org.springframework.kafka.listener.KafkaMessageListenerContainer$ListenerConsumer.invokeOnMessage(KafkaMessageListenerContainer.java:3301) ~[spring-kafka-4.2.1.jar:4.2.1]\n" +
+                "\tat org.springframework.kafka.listener.KafkaMessageListenerContainer$ListenerConsumer.doInvokeRecordListener(KafkaMessageListenerContainer.java:3211) ~[spring-kafka-4.2.1.jar:4.2.1]\n" +
+                "\tat org.springframework.kafka.listener.KafkaMessageListenerContainer$ListenerConsumer.doInvokeWithRecords(KafkaMessageListenerContainer.java:3021) ~[spring-kafka-4.2.1.jar:4.2.1]\n" +
+                "\tat org.springframework.kafka.listener.KafkaMessageListenerContainer$ListenerConsumer.invng stock", event.getOrderId());
         stockService.confirm(event.getOrderId());
     }
 
