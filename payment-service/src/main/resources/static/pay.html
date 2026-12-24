@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="UTF-8"><title>Pay test</title></head>
+<body style="font-family: sans-serif; padding: 24px;">
+<h3>Razorpay test payment</h3>
+<input id="orderId" placeholder="Order id" />
+<button onclick="pay()">Pay</button>
+<pre id="out"></pre>
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script>
+    const out = document.getElementById('out');
+    async function post(url, body) {
+        const res = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(body)
+        });
+        return res.json();
+    }
+    async function pay() {
+        const orderId = document.getElementById('orderId').value;
+        const info = await (await fetch('/api/payments/order/' + orderId)).json();
+        const rzp = new Razorpay({
+            key: info.razorpayKeyId,
+            amount: info.amountInPaise,
+            currency: info.currency,
+            name: 'OrderFlow',
+            description: 'Order #' + orderId,
+            order_id: info.razorpayOrderId,
+            handler: async function (response) {
+                const result = await post('/api/payments/verify', {
+                    razorpayOrderId: response.razorpay_order_id,
+                    razorpayPaymentId: response.razorpay_payment_id,
+                    razorpaySignature: response.razorpay_signature
+                });
+                out.textContent = 'Verify result: ' + JSON.stringify(result);
+            }
+        });
+        rzp.on('payment.failed', async function (response) {
+            const result = await post('/api/payments/fail', {
+                razorpayOrderId: info.razorpayOrderId,
+                reason: response.error.description
+            });
+            out.textContent = 'Failure result: ' + JSON.stringify(result);
+        });
+        rzp.open();
+    }
+</script>
+</body>
+</html>
