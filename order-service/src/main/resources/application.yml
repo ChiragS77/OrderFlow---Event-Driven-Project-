@@ -1,6 +1,9 @@
 server:
   port: 8082
 
+order:
+  payment-timeout-minutes: 1
+
 spring:
   application:
     name: order-service
@@ -13,6 +16,14 @@ spring:
       ddl-auto: update
     show-sql: true
 
+  cloud:
+    openfeign:
+      client:
+        config:
+          default:
+            connect-timeout: 2000
+            read-timeout: 3000
+
   kafka:
     bootstrap-servers: localhost:9092
     consumer:
@@ -21,4 +32,6 @@ spring:
 
 inventory:
   base-url: http://localhost:8081
+
+
 

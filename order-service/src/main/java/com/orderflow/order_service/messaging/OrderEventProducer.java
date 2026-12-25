@@ -1,6 +1,7 @@
 package com.orderflow.order_service.messaging;
 
 import com.orderflow.order_service.event.OrderCreatedEvent;
+import com.orderflow.order_service.event.PaymentFailedEvent;
 import com.orderflow.order_service.event.PaymentRequestedEvent;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -42,4 +43,9 @@ public class OrderEventProducer {
             throw new IllegalStateException("Could not publish event to " + topic, e);
         }
     }
+
+    public void publishPaymentFailed(PaymentFailedEvent event) {
+        send("payment-failed", Long.valueOf(String.valueOf(event.getOrderId())), event);
+    }
+
 }
