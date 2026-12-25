@@ -61,8 +61,20 @@ services:
     volumes:
       - notification-db-data:/var/lib/mysql
 
+  user-db:
+    image: mysql:8.0
+    container_name: user-db
+    environment:
+      MYSQL_ROOT_PASSWORD: ${USER_DB_PASSWORD}
+      MYSQL_DATABASE: user_db
+    ports:
+      - "3311:3306"
+    volumes:
+      - user-db-data:/var/lib/mysql
+
 volumes:
   order-db-data:
   inventory-db-data:
   payment-db-data:
   notification-db-data:
+  user-db-data:

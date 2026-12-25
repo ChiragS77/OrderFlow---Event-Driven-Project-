@@ -1,0 +1,19 @@
+server:
+  port: 8085
+
+jwt:
+  secret: ${JWT_SECRET:orderflow-dev-secret-key-change-me-0123456789}
+  expiration-minutes: 60
+
+
+spring:
+  application:
+    name: user-service
+  datasource:
+    url: jdbc:mysql://localhost:3311/user_db
+    username: root
+    password: userpass123
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
