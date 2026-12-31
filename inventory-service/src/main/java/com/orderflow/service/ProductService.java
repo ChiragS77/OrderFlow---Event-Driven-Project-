@@ -26,6 +26,7 @@ public class ProductService {
         product.setDescription(request.getDescription());
         product.setPrice(request.getPrice());
         product.setStock(request.getStock());
+        product.setImageUrl(request.getImageUrl());
         return toResponse(productRepository.save(product));
     }
 
@@ -45,6 +46,7 @@ public class ProductService {
         product.setDescription(request.getDescription());
         product.setPrice(request.getPrice());
         product.setStock(request.getStock());
+        product.setImageUrl(request.getImageUrl());
         return toResponse(productRepository.save(product));
     }
 
@@ -59,6 +61,7 @@ public class ProductService {
                 product.getName(),
                 product.getDescription(),
                 product.getPrice(),
-                product.getStock());
+                product.getStock(),
+                product.getImageUrl());
     }
 }

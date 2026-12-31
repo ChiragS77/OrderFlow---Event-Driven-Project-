@@ -1,0 +1,40 @@
+<h1 class="text-2xl font-bold">Products</h1>
+<p class="mt-1 text-sm text-slate-500">Browse our catalogue.</p>
+
+@if (loading()) {
+  <p class="mt-8 text-slate-500">Loading products...</p>
+} @else if (error()) {
+  <p class="mt-8 rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">{{ error() }}</p>
+} @else if (products().length === 0) {
+  <p class="mt-8 text-slate-500">No products yet.</p>
+} @else {
+  <div class="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+    @for (p of products(); track p.id) {
+      <article class="flex flex-col rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+        @if (p.imageUrl) {
+  <img [src]="p.imageUrl" [alt]="p.name" loading="lazy"
+       class="mb-4 aspect-[4/3] w-full rounded-lg bg-slate-100 object-cover" />
+} @else {
+  <div class="mb-4 flex aspect-[4/3] w-full items-center justify-center rounded-lg
+              bg-slate-100 text-4xl font-bold text-slate-300">
+    {{ p.name.charAt(0) }}
+  </div>
+}
+        <h2 class="text-lg font-semibold">{{ p.name }}</h2>
+        <p class="mt-1 flex-1 text-sm text-slate-500">{{ p.description }}</p>
+
+        <div class="mt-4 flex items-center justify-between">
+          <span class="text-xl font-bold text-slate-900">{{ p.price | currency: 'INR' }}</span>
+
+          @if (p.stock === 0) {
+            <span class="rounded-full bg-red-100 px-2.5 py-1 text-xs font-medium text-red-700">Out of stock</span>
+          } @else if (p.stock <= 5) {
+            <span class="rounded-full bg-amber-100 px-2.5 py-1 text-xs font-medium text-amber-700">Only {{ p.stock }} left</span>
+          } @else {
+            <span class="rounded-full bg-green-100 px-2.5 py-1 text-xs font-medium text-green-700">In stock</span>
+          }
+        </div>
+      </article>
+    }
+  </div>
+}

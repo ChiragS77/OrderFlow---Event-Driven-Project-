@@ -1,0 +1,30 @@
+<header class="border-b border-slate-200 bg-white">
+  <nav class="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
+    <a routerLink="/" class="text-xl font-bold text-indigo-600">OrderFlow</a>
+
+    <div class="flex items-center gap-6 text-sm font-medium text-slate-600">
+      <a routerLink="/" routerLinkActive="text-indigo-600"
+         [routerLinkActiveOptions]="{ exact: true }">Products</a>
+
+      @if (auth.isLoggedIn()) {
+        <a routerLink="/orders" routerLinkActive="text-indigo-600">My orders</a>
+
+        @if (auth.isAdmin()) {
+          <a routerLink="/admin" routerLinkActive="text-indigo-600">Admin</a>
+        }
+
+        <span class="text-slate-400">Hi, {{ auth.user()?.name }}</span>
+        <button type="button" (click)="auth.logout()"
+                class="rounded-md border border-slate-300 px-3 py-1.5 hover:bg-slate-50">
+          Logout
+        </button>
+      } @else {
+        <a routerLink="/login" routerLinkActive="text-indigo-600">Login</a>
+        <a routerLink="/register"
+           class="rounded-md bg-indigo-600 px-3 py-1.5 text-white hover:bg-indigo-700">
+          Sign up
+        </a>
+      }
+    </div>
+  </nav>
+</header>
