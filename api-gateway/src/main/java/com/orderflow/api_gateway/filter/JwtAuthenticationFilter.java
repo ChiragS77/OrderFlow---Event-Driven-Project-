@@ -8,6 +8,7 @@ import org.springframework.beans.factory.annotation.Value;   // NOT lombok.Value
 import org.springframework.cloud.gateway.filter.GatewayFilterChain;
 import org.springframework.cloud.gateway.filter.GlobalFilter;
 import org.springframework.core.Ordered;
+import org.springframework.http.HttpCookie;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -24,9 +25,12 @@ import java.nio.charset.StandardCharsets;
 public class JwtAuthenticationFilter implements GlobalFilter, Ordered {
 
     private final SecretKey key;
+    private final String cookieName;
 
-    public JwtAuthenticationFilter(@Value("${jwt.secret}") String secret) {
+    public JwtAuthenticationFilter(@Value("${jwt.secret}") String secret,
+                                   @Value("${auth.cookie-name:access_token}") String cookieName) {
         this.key = Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8));
+        this.cookieName = cookieName;
     }
 
     @Override
@@ -38,21 +42,20 @@ public class JwtAuthenticationFilter implements GlobalFilter, Ordered {
             return chain.filter(exchange);
         }
 
-        // public endpoints: login/register, and browsing products
+        // public endpoints: login/register/logout, and browsing products
         if (isPublic(request)) {
             return chain.filter(stripIdentityHeaders(exchange));
         }
 
-        String authHeader = request.getHeaders().getFirst("Authorization");
-        if (authHeader == null || !authHeader.startsWith("Bearer ")) {
-            return error(exchange, HttpStatus.UNAUTHORIZED,
-                    "Missing or invalid Authorization header");
+        String token = extractToken(request);
+        if (token == null) {
+            return error(exchange, HttpStatus.UNAUTHORIZED, "Not authenticated");
         }
 
         Claims claims;
         try {
             claims = Jwts.parser().verifyWith(key).build()
-                    .parseSignedClaims(authHeader.substring(7))
+                    .parseSignedClaims(token)
                     .getPayload();
         } catch (JwtException | IllegalArgumentException e) {
             return error(exchange, HttpStatus.UNAUTHORIZED, "Invalid or expired token");
@@ -77,8 +80,21 @@ public class JwtAuthenticationFilter implements GlobalFilter, Ordered {
         return chain.filter(exchange.mutate().request(mutated).build());
     }
 
+    // the Authorization header first (Postman, scripts), then the HttpOnly cookie (browser)
+    private String extractToken(ServerHttpRequest request) {
+        String authHeader = request.getHeaders().getFirst("Authorization");
+        if (authHeader != null && authHeader.startsWith("Bearer ")) {
+            return authHeader.substring(7);
+        }
+        HttpCookie cookie = request.getCookies().getFirst(cookieName);
+        return cookie != null ? cookie.getValue() : null;
+    }
+
     private boolean isPublic(ServerHttpRequest request) {
         String path = request.getURI().getPath();
+        if (path.equals("/api/auth/me")) {
+            return false;                       // needs a logged-in user
+        }
         if (path.startsWith("/api/auth/")) {
             return true;
         }

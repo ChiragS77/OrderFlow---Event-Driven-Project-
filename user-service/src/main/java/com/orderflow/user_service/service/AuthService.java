@@ -3,6 +3,7 @@ package com.orderflow.user_service.service;
 import com.orderflow.user_service.dto.AuthResponse;
 import com.orderflow.user_service.dto.LoginRequest;
 import com.orderflow.user_service.dto.RegisterRequest;
+import com.orderflow.user_service.dto.UserResponse;
 import com.orderflow.user_service.entity.Role;
 import com.orderflow.user_service.entity.User;
 import com.orderflow.user_service.exception.EmailAlreadyExistsException;
@@ -51,5 +52,11 @@ public class AuthService {
                 user.getName(), user.getEmail(), user.getRole().name());
     }
 
+    public UserResponse getUser(Long userId) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new InvalidCredentialsException("User no longer exists"));
+        return new UserResponse(user.getId(), user.getName(), user.getEmail(),
+                user.getRole().name());
+    }
 
 }

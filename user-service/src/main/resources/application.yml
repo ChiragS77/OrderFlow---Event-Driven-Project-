@@ -1,6 +1,10 @@
 server:
   port: 8085
 
+auth:
+  cookie-name: access_token
+  cookie-secure: false      # set to true when you serve over HTTPS
+
 jwt:
   secret: ${JWT_SECRET:orderflow-dev-secret-key-change-me-0123456789}
   expiration-minutes: 60
