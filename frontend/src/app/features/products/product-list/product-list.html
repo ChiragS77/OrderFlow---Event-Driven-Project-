@@ -12,14 +12,15 @@
     @for (p of products(); track p.id) {
       <article class="flex flex-col rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
         @if (p.imageUrl) {
-  <img [src]="p.imageUrl" [alt]="p.name" loading="lazy"
-       class="mb-4 aspect-[4/3] w-full rounded-lg bg-slate-100 object-cover" />
-} @else {
-  <div class="mb-4 flex aspect-[4/3] w-full items-center justify-center rounded-lg
-              bg-slate-100 text-4xl font-bold text-slate-300">
-    {{ p.name.charAt(0) }}
-  </div>
-}
+          <img [src]="p.imageUrl" [alt]="p.name" loading="lazy"
+               class="mb-4 aspect-[4/3] w-full rounded-lg bg-slate-100 object-cover" />
+        } @else {
+          <div class="mb-4 flex aspect-[4/3] w-full items-center justify-center rounded-lg
+                      bg-slate-100 text-4xl font-bold text-slate-300">
+            {{ p.name.charAt(0) }}
+          </div>
+        }
+
         <h2 class="text-lg font-semibold">{{ p.name }}</h2>
         <p class="mt-1 flex-1 text-sm text-slate-500">{{ p.description }}</p>
 
@@ -34,6 +35,19 @@
             <span class="rounded-full bg-green-100 px-2.5 py-1 text-xs font-medium text-green-700">In stock</span>
           }
         </div>
+
+        <button type="button" (click)="cart.add(p)"
+                [disabled]="p.stock === 0 || cart.quantityOf(p.id) >= p.stock"
+                class="mt-4 w-full rounded-md bg-indigo-600 py-2 text-sm font-medium text-white
+                       hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50">
+          @if (p.stock === 0) {
+            Out of stock
+          } @else if (cart.quantityOf(p.id) > 0) {
+            In cart ({{ cart.quantityOf(p.id) }}), add another
+          } @else {
+            Add to cart
+          }
+        </button>
       </article>
     }
   </div>

@@ -2,6 +2,7 @@ import { CurrencyPipe } from '@angular/common';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { ProductService } from '../product.service';
 import { Product } from '../../../core/model';
+import { CartService } from '../../cart/cart.service';
 
 @Component({
   selector: 'app-product-list',
@@ -11,6 +12,8 @@ import { Product } from '../../../core/model';
 })
 export class ProductList implements OnInit {
   private productService = inject(ProductService);
+
+  cart = inject(CartService);
 
   products = signal<Product[]>([]);
   loading = signal(true);

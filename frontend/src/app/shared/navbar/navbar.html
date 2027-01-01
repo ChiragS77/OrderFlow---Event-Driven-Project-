@@ -6,6 +6,13 @@
       <a routerLink="/" routerLinkActive="text-indigo-600"
          [routerLinkActiveOptions]="{ exact: true }">Products</a>
 
+      <a routerLink="/cart" routerLinkActive="text-indigo-600">
+        Cart
+        @if (cart.count() > 0) {
+          <span class="ml-1 rounded-full bg-indigo-600 px-2 py-0.5 text-xs text-white">{{ cart.count() }}</span>
+        }
+      </a>
+
       @if (auth.isLoggedIn()) {
         <a routerLink="/orders" routerLinkActive="text-indigo-600">My orders</a>
 

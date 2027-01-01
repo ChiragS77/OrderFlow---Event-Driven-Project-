@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { guestGuard } from './core/guard';
+import { authGuard, guestGuard } from './core/guard';
 
 export const routes: Routes = [
     {
@@ -20,5 +20,26 @@ export const routes: Routes = [
     loadComponent: () =>
       import('./features/auth/register/register').then(m => m.Register)
   },
+    {
+    path: 'cart',
+    loadComponent: () =>
+      import('./features/cart/cart/cart').then(m => m.Cart)
+  },
+
+    {
+    path: 'checkout',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./features/checkout/checkout/checkout').then(m => m.Checkout)
+  },
+  {
+    path: 'orders/:id',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./features/orders/order-detail/order-detail').then(m => m.OrderDetail)
+  },
+
+
+
   { path: '**', redirectTo: '' }
 ];

@@ -1,0 +1,72 @@
+<a routerLink="/" class="text-sm text-slate-500 hover:underline">&larr; Continue shopping</a>
+
+@if (error()) {
+  <p class="mt-6 rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">{{ error() }}</p>
+} @else if (!order()) {
+  <p class="mt-6 text-slate-500">Loading order...</p>
+} @else {
+  @let o = order()!;
+  <div class="mt-4 max-w-2xl rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+    <div class="flex items-center justify-between">
+      <h1 class="text-2xl font-bold">Order #{{ o.id }}</h1>
+
+      @switch (o.status) {
+        @case ('CONFIRMED') {
+          <span class="rounded-full bg-green-100 px-3 py-1 text-sm font-medium text-green-700">Confirmed</span>
+        }
+        @case ('FAILED') {
+          <span class="rounded-full bg-red-100 px-3 py-1 text-sm font-medium text-red-700">Failed</span>
+        }
+        @case ('CANCELLED') {
+          <span class="rounded-full bg-slate-200 px-3 py-1 text-sm font-medium text-slate-700">Cancelled</span>
+        }
+        @default {
+          <span class="rounded-full bg-amber-100 px-3 py-1 text-sm font-medium text-amber-700">In progress</span>
+        }
+      }
+    </div>
+
+    <p class="mt-4 text-slate-600">
+      @switch (o.status) {
+        @case ('PENDING') { We received your order and are checking stock... }
+        @case ('STOCK_RESERVED') { Your items are reserved. Complete the payment to confirm your order. }        
+        @case ('CONFIRMED') { Payment received. Your order is confirmed! }
+        @case ('FAILED') { Sorry, we could not fulfil this order. }
+        @case ('CANCELLED') { This order was cancelled. }
+      }
+    </p>
+
+    @if (o.failureReason) {
+      <p class="mt-2 text-sm text-red-600">{{ o.failureReason }}</p>
+    }
+        @if (o.status === 'STOCK_RESERVED') {
+      <div class="mt-6 space-y-3">
+        @if (payError()) {
+          <p class="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">{{ payError() }}</p>
+        }
+
+        <button type="button" (click)="pay()" [disabled]="preparing() || verifying()"
+                class="w-full rounded-md bg-indigo-600 py-2.5 font-medium text-white
+                       hover:bg-indigo-700 disabled:opacity-50">
+          @if (verifying()) {
+            Confirming payment...
+          } @else if (preparing()) {
+            Preparing payment...
+          } @else {
+            Pay {{ o.totalAmount | currency: 'INR' }}
+          }
+        </button>
+
+        <button type="button" (click)="cancel()" [disabled]="verifying()"
+                class="w-full text-sm text-slate-500 hover:underline">
+          Cancel order
+        </button>
+      </div>
+    }
+
+    <div class="mt-6 flex justify-between border-t border-slate-200 pt-4 text-lg font-bold">
+      <span>Total</span>
+      <span>{{ o.totalAmount | currency: 'INR' }}</span>
+    </div>
+  </div>
+}
