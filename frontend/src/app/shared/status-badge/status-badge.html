@@ -1,0 +1,17 @@
+@switch (status()) {
+  @case ('CONFIRMED') {
+    <span class="rounded-full bg-green-100 px-3 py-1 text-sm font-medium text-green-700">Confirmed</span>
+  }
+  @case ('FAILED') {
+    <span class="rounded-full bg-red-100 px-3 py-1 text-sm font-medium text-red-700">Failed</span>
+  }
+  @case ('CANCELLED') {
+    <span class="rounded-full bg-slate-200 px-3 py-1 text-sm font-medium text-slate-700">Cancelled</span>
+  }
+  @case ('STOCK_RESERVED') {
+    <span class="rounded-full bg-indigo-100 px-3 py-1 text-sm font-medium text-indigo-700">Awaiting payment</span>
+  }
+  @default {
+    <span class="rounded-full bg-amber-100 px-3 py-1 text-sm font-medium text-amber-700">Processing</span>
+  }
+}

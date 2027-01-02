@@ -39,6 +39,13 @@ export const routes: Routes = [
       import('./features/orders/order-detail/order-detail').then(m => m.OrderDetail)
   },
 
+    {
+    path: 'orders',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./features/orders/order-list/order-list').then(m => m.OrderList)
+  },
+
 
 
   { path: '**', redirectTo: '' }
